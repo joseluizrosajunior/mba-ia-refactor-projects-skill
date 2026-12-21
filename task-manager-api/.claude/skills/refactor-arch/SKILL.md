@@ -85,6 +85,9 @@ Somente após a confirmação da Fase 2:
    - suba a aplicação (boot sem erros);
    - exercite os endpoints principais (leitura e escrita) e confirme as
      respostas esperadas;
+   - se houve correção de autenticação/autorização, prove com requisições
+     reais: sem token → 401, token forjado/inválido → 401, papel sem
+     permissão → 403, token válido do login → acesso liberado;
    - se algo falhar, corrija e valide de novo antes de concluir.
 6. Imprima o resumo final:
 
@@ -108,5 +111,13 @@ PHASE 3: REFACTORING COMPLETE
   arquivo/linha e que o valor deve ser rotacionado e movido para o ambiente.
 - Não altere comportamento de negócio além do necessário para eliminar os
   findings; refatoração não é reescrita de funcionalidade.
-- Cada finding da Fase 2 deve ter um destino na Fase 3: corrigido ou
-  explicitamente justificado como não corrigido.
+- Cada finding da Fase 2 deve ter um destino na Fase 3.
+- **Finding CRITICAL ou HIGH nunca é encerrado só com justificativa.**
+  Ele precisa de correção real na Fase 3, verificada no código final —
+  em especial autenticação/autorização: token falso, endpoint
+  administrativo aberto e falta de verificação de acesso são corrigidos
+  (token assinado, middleware de autenticação e autorização por papel),
+  mesmo que isso mude o contrato de acesso; a mudança é documentada no
+  resumo. Justificativa sem correção só é aceita para MEDIUM/LOW.
+- Antes de concluir, cruze cada finding CRITICAL/HIGH do relatório com
+  o código final e confirme, um a um, que nenhum continua aberto.

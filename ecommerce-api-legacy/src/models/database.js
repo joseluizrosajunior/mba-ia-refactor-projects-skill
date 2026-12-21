@@ -28,7 +28,11 @@ function all(sql, params = []) {
 }
 
 async function initDb() {
-  await run('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, pass TEXT)');
+  await run('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, pass TEXT, role TEXT DEFAULT \'user\')');
+  const cols = await all('PRAGMA table_info(users)');
+  if (!cols.some((c) => c.name === 'role')) {
+    await run("ALTER TABLE users ADD COLUMN role TEXT DEFAULT 'user'");
+  }
   await run('CREATE TABLE IF NOT EXISTS courses (id INTEGER PRIMARY KEY, title TEXT, price REAL, active INTEGER)');
   await run('CREATE TABLE IF NOT EXISTS enrollments (id INTEGER PRIMARY KEY, user_id INTEGER, course_id INTEGER)');
   await run('CREATE TABLE IF NOT EXISTS payments (id INTEGER PRIMARY KEY, enrollment_id INTEGER, amount REAL, status TEXT)');
@@ -37,10 +41,11 @@ async function initDb() {
   const existing = await get('SELECT COUNT(*) AS total FROM courses');
   if (existing.total === 0) {
     // Dados de demonstração do projeto original; senha gravada com hash.
-    await run('INSERT INTO users (name, email, pass) VALUES (?, ?, ?)', [
+    await run('INSERT INTO users (name, email, pass, role) VALUES (?, ?, ?, ?)', [
       'Leonan',
       'leonan@fullcycle.com.br',
       hashPassword('123'),
+      'admin',
     ]);
     await run(
       "INSERT INTO courses (title, price, active) VALUES ('Clean Architecture', 997.00, 1), ('Docker', 497.00, 1)"

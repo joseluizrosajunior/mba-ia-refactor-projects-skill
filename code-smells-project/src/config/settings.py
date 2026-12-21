@@ -1,6 +1,7 @@
 import os
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-me")
+JWT_SECRET = os.environ.get("JWT_SECRET", "")
 DEBUG = os.environ.get("FLASK_DEBUG", "0") == "1"
 HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "5000"))

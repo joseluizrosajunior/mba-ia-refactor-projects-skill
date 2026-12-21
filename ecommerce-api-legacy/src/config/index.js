@@ -6,6 +6,7 @@ const config = {
   dbPath: process.env.DB_PATH || ':memory:',
   paymentGatewayKey: process.env.PAYMENT_GATEWAY_KEY || '',
   smtpUser: process.env.SMTP_USER || '',
+  jwtSecret: process.env.JWT_SECRET || 'dev-only-change-me',
 };
 
 // Regra de aprovação do gateway simulado: cartão iniciado por 4 é aprovado.

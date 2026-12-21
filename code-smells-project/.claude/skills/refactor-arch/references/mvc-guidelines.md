@@ -83,4 +83,10 @@ src/
 
 1. A aplicação sobe sem erros a partir do entry point documentado.
 2. Endpoints principais de leitura e escrita respondem como antes.
-3. Nenhum finding da Fase 2 permanece sem correção ou justificativa.
+3. Nenhum finding CRITICAL ou HIGH permanece aberto: justificativa sem
+   correção não encerra finding dessas severidades. MEDIUM/LOW podem ser
+   justificados explicitamente.
+4. Autenticação/autorização fazem parte da estrutura alvo quando a
+   auditoria apontar ausência: token assinado (segredo por ambiente),
+   middleware de autenticação nas rotas sensíveis e autorização por
+   papel nas rotas administrativas, validados com 401/403 reais.

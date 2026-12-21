@@ -4,7 +4,7 @@ const { run, get } = require('./database');
 const { hashPassword } = require('../services/password');
 
 async function findByEmail(email) {
-  return get('SELECT id, name, email FROM users WHERE email = ?', [email]);
+  return get('SELECT id, name, email, role FROM users WHERE email = ?', [email]);
 }
 
 async function create(name, email, password) {
@@ -33,4 +33,8 @@ async function deleteWithEnrollments(userId) {
   return changes;
 }
 
-module.exports = { findByEmail, create, findOrCreate, deleteWithEnrollments };
+async function findForLogin(email) {
+  return get('SELECT id, name, email, pass, role FROM users WHERE email = ?', [email]);
+}
+
+module.exports = { findByEmail, findForLogin, create, findOrCreate, deleteWithEnrollments };

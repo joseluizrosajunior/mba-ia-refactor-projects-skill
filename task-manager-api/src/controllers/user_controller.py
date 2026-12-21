@@ -5,6 +5,7 @@ from sqlalchemy.orm import joinedload
 
 from src.config import settings
 from src.database import db
+from src.middlewares.auth import issue_token
 from src.models.task import Task
 from src.models.user import User
 from src.utils.helpers import validate_email
@@ -150,7 +151,5 @@ def login(dados):
     return {
         "message": "Login realizado com sucesso",
         "user": user.to_dict(),
-        # Token provisório mantido por compatibilidade de contrato;
-        # autenticação real (JWT) é etapa própria, registrada na auditoria.
-        "token": f"fake-jwt-token-{user.id}",
+        "token": issue_token(user.id, user.role),
     }, 200

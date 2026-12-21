@@ -44,7 +44,7 @@ Recommendation: Nunca logar cartão/chave; hash de senha com scrypt (crypto nati
 File: src/AppManager.js:80-129, 131-137
 Description: DELETE /api/users/:id apaga o usuário deixando matrículas e pagamentos órfãos; GET /api/admin/financial-report expõe receita e alunos sem autenticação.
 Impact: Banco inconsistente e dados financeiros/pessoais públicos.
-Recommendation: Deleção em cascata transacional das matrículas/pagamentos do usuário; registrar que o relatório administrativo exige autenticação (fora do escopo da refatoração estrutural, o endpoint é mantido pelo contrato).
+Recommendation: Deleção em cascata transacional das matrículas/pagamentos do usuário; proteger relatório e deleção com autenticação JWT e autorização por papel admin (login emite token assinado).
 
 ### [HIGH] Callback hell com contadores manuais
 File: src/AppManager.js:28-78, 80-129
@@ -100,3 +100,12 @@ Total: 12 findings
 
 Phase 2 complete. Proceed with refactoring (Phase 3)? [y/n]
 > y
+
+## Resolução na Fase 3 (cruzamento CRITICAL/HIGH)
+
+Todos os findings CRITICAL e HIGH acima foram corrigidos no código final,
+nenhum encerrado só com justificativa: credenciais por ambiente, God Class
+separada em MVC, cartão/chave fora dos logs com scrypt, deleção em cascata
+e relatório financeiro + deleção protegidos por JWT com papel admin
+(sem token 401, token forjado 401, usuário comum 403, admin 200),
+async/await, estado global removido e regra no controller.

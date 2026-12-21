@@ -1,3 +1,4 @@
+from src.middlewares.auth import issue_token
 from src.models import usuario_model
 
 
@@ -33,4 +34,5 @@ def login(dados):
     usuario = usuario_model.autenticar(email, senha)
     if not usuario:
         return {"erro": "Email ou senha inválidos", "sucesso": False}, 401
-    return {"dados": usuario, "sucesso": True, "mensagem": "Login OK"}, 200
+    return {"dados": usuario, "sucesso": True, "mensagem": "Login OK",
+            "token": issue_token(usuario["id"], usuario["tipo"])}, 200

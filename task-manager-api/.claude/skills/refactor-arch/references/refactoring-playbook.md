@@ -238,3 +238,42 @@ def handle_error(e):
 
 Em Express, middleware final `(err, req, res, next)` com o mesmo papel.
 `print` de depuração vira `logging`/`console` apenas onde for log de verdade.
+
+
+## 13. Token falso / endpoint aberto → autenticação e autorização reais
+
+Antes:
+
+```python
+# login devolve token previsível; nenhum endpoint verifica acesso
+return {"token": f"fake-jwt-token-{user.id}"}, 200
+
+@bp.route("/admin/financial-report")
+def financial_report():
+    return jsonify(relatorio())  # aberto para qualquer pessoa
+```
+
+Depois:
+
+```python
+# middlewares/auth.py — JWT HS256, segredo por ambiente (JWT_SECRET)
+def issue_token(user_id, role): ...   # assina sub/role/iat/exp
+def verify_token(token): ...          # confere assinatura e expiração
+def require_auth(view): ...           # 401 sem token válido
+def require_role(*roles): ...         # 401 sem token, 403 sem papel
+
+# login emite token assinado; rota administrativa exige papel
+return {"token": issue_token(user.id, user.role)}, 200
+
+@bp.route("/admin/financial-report")
+@require_role("admin")
+def financial_report():
+    return jsonify(relatorio())
+```
+
+Em Express, o mesmo desenho com `crypto.createHmac`: service de auth
+(emitir/verificar), middleware `requireAuth`/`requireRole` nas rotas
+sensíveis e login verificando a senha com hash antes de emitir o token.
+Validação obrigatória: sem token → 401, token forjado → 401, papel
+insuficiente → 403, login válido → token aceito. Finding CRITICAL/HIGH
+de autenticação nunca é encerrado só com justificativa.

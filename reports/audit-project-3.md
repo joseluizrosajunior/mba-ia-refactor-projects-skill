@@ -38,7 +38,7 @@ Recommendation: Configuração por variáveis de ambiente (config/settings.py); 
 File: routes/user_routes.py:185-211
 Description: O login devolve "fake-jwt-token-<id>" e nenhum endpoint verifica autenticação/autorização.
 Impact: Qualquer pessoa acessa e altera dados de qualquer usuário, inclusive deletar.
-Recommendation: Registrar a ausência de autenticação real como dívida; a refatoração estrutural mantém o contrato, mas o token falso e a falta de autorização precisam de uma etapa própria de segurança.
+Recommendation: Emitir JWT assinado no login (segredo por ambiente) e proteger as rotas com middleware de autenticação e autorização por papel.
 
 ### [HIGH] APIs deprecated
 File: models/user.py:14, 29-32; models/task.py:15-16, 52; routes/task_routes.py:31, 42, 51, 67, 72, 117, 122, 158, 188, 195, 215, 227, 285; routes/user_routes.py:29, 94, 136, 155, 172; routes/report_routes.py:35, 42, 45, 71, 105, 133, 192, 213; seed.py:66-74
@@ -112,3 +112,12 @@ Total: 14 findings
 
 Phase 2 complete. Proceed with refactoring (Phase 3)? [y/n]
 > y
+
+## Resolução na Fase 3 (cruzamento CRITICAL/HIGH)
+
+Todos os findings CRITICAL e HIGH acima foram corrigidos no código final,
+nenhum encerrado só com justificativa: hash Werkzeug sem exposição,
+credenciais por ambiente, login emitindo JWT assinado (sem token 401,
+token forjado/adulterado 401, papel insuficiente 403, token válido 200),
+APIs deprecated substituídas, controllers por domínio, eager
+loading/agregações e debug/CORS por ambiente.

@@ -14,3 +14,9 @@ A aplicação sobe em `http://localhost:3000`. O banco SQLite é em memória e j
 Exemplos de requisições estão em `api.http`.
 
 Após a refatoração com a skill `refactor-arch`, o código segue MVC em `src/` (`config/`, `models/`, `controllers/`, `views/`, `middlewares/`, `services/`), com `src/app.js` como entry point. Configuração e segredos vêm de variáveis de ambiente.
+
+Autenticação: `POST /api/login` com `{"email","password"}` devolve JWT
+assinado (segredo `JWT_SECRET` por ambiente); envie
+`Authorization: Bearer <token>`. Checkout é público; relatório financeiro
+e deleção de usuário exigem papel `admin` (seed:
+leonan@fullcycle.com.br). Sem token ou token inválido: 401; sem papel: 403.

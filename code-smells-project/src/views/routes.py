@@ -2,6 +2,7 @@
 from flask import Blueprint, jsonify, request
 
 from src.controllers import pedido_controller, produto_controller, usuario_controller
+from src.middlewares.auth import require_auth, require_role
 
 bp = Blueprint("api", __name__)
 
@@ -45,11 +46,13 @@ def buscar_produto(produto_id):
 
 
 @bp.route("/produtos", methods=["POST"])
+@require_auth
 def criar_produto():
     return _responder(produto_controller.criar(request.get_json(silent=True)))
 
 
 @bp.route("/produtos/<int:produto_id>", methods=["PUT"])
+@require_auth
 def atualizar_produto(produto_id):
     return _responder(
         produto_controller.atualizar(produto_id, request.get_json(silent=True))
@@ -57,16 +60,19 @@ def atualizar_produto(produto_id):
 
 
 @bp.route("/produtos/<int:produto_id>", methods=["DELETE"])
+@require_role("admin")
 def deletar_produto(produto_id):
     return _responder(produto_controller.deletar(produto_id))
 
 
 @bp.route("/usuarios", methods=["GET"])
+@require_role("admin")
 def listar_usuarios():
     return _responder(usuario_controller.listar())
 
 
 @bp.route("/usuarios/<int:usuario_id>", methods=["GET"])
+@require_auth
 def buscar_usuario(usuario_id):
     return _responder(usuario_controller.buscar(usuario_id))
 
@@ -82,21 +88,25 @@ def login():
 
 
 @bp.route("/pedidos", methods=["POST"])
+@require_auth
 def criar_pedido():
     return _responder(pedido_controller.criar(request.get_json(silent=True)))
 
 
 @bp.route("/pedidos", methods=["GET"])
+@require_auth
 def listar_todos_pedidos():
     return _responder(pedido_controller.listar_todos())
 
 
 @bp.route("/pedidos/usuario/<int:usuario_id>", methods=["GET"])
+@require_auth
 def listar_pedidos_usuario(usuario_id):
     return _responder(pedido_controller.listar_do_usuario(usuario_id))
 
 
 @bp.route("/pedidos/<int:pedido_id>/status", methods=["PUT"])
+@require_auth
 def atualizar_status_pedido(pedido_id):
     return _responder(
         pedido_controller.atualizar_status(pedido_id, request.get_json(silent=True))
@@ -104,6 +114,7 @@ def atualizar_status_pedido(pedido_id):
 
 
 @bp.route("/relatorios/vendas", methods=["GET"])
+@require_role("admin")
 def relatorio_vendas():
     return _responder(pedido_controller.relatorio_vendas())
 

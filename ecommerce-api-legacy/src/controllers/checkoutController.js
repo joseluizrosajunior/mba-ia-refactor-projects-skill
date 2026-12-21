@@ -3,6 +3,8 @@
 const { APPROVED_CARD_PREFIX } = require('../config');
 const courseModel = require('../models/courseModel');
 const userModel = require('../models/userModel');
+const { verifyPassword } = require('../services/password');
+const { issueToken } = require('../services/auth');
 
 // Contrato do payload mantido por compatibilidade: usr, eml, pwd, c_id, card.
 async function checkout(body) {
@@ -44,4 +46,22 @@ async function deleteUser(userId) {
   return { status: 200, body: 'Usuário deletado com matrículas e pagamentos removidos.' };
 }
 
-module.exports = { checkout, financialReport, deleteUser };
+async function login(body) {
+  const email = body && body.email;
+  const password = body && body.password;
+  if (!email || !password) return { status: 400, body: { error: 'Email e senha são obrigatórios' } };
+  const user = await userModel.findForLogin(email);
+  if (!user || !verifyPassword(password, user.pass)) {
+    return { status: 401, body: { error: 'Credenciais inválidas' } };
+  }
+  return {
+    status: 200,
+    body: {
+      msg: 'Login realizado com sucesso',
+      user: { id: user.id, name: user.name, email: user.email, role: user.role },
+      token: issueToken(user),
+    },
+  };
+}
+
+module.exports = { checkout, financialReport, deleteUser, login };

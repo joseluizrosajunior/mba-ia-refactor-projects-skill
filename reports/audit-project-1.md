@@ -112,3 +112,12 @@ Total: 14 findings
 
 Phase 2 complete. Proceed with refactoring (Phase 3)? [y/n]
 > y
+
+## Resolução na Fase 3 (cruzamento CRITICAL/HIGH)
+
+Todos os findings CRITICAL e HIGH acima foram corrigidos no código final,
+nenhum encerrado só com justificativa: queries parametrizadas, endpoints
+admin perigosos removidos, configuração por ambiente com health sem
+segredo, hash Werkzeug sem exposição, models/controllers por domínio,
+notificação fora do handler, conexão por requisição, validação única e
+login emitindo JWT assinado com rotas sensíveis protegidas (401/403).

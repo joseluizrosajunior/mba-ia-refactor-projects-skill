@@ -1,6 +1,7 @@
 import os
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-me")
+JWT_SECRET = os.environ.get("JWT_SECRET", "")
 DATABASE_URI = os.environ.get("DATABASE_URL", "sqlite:///tasks.db")
 DEBUG = os.environ.get("FLASK_DEBUG", "0") == "1"
 HOST = os.environ.get("HOST", "0.0.0.0")

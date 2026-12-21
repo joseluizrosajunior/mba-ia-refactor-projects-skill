@@ -3,6 +3,7 @@
 // Views/routes: só tradução HTTP. Nenhuma regra de negócio ou SQL aqui.
 const express = require('express');
 const checkoutController = require('../controllers/checkoutController');
+const { requireRole } = require('../middlewares/auth');
 
 const router = express.Router();
 
@@ -19,7 +20,8 @@ function handler(controllerFn) {
 }
 
 router.post('/api/checkout', handler((req) => checkoutController.checkout(req.body)));
-router.get('/api/admin/financial-report', handler(() => checkoutController.financialReport()));
-router.delete('/api/users/:id', handler((req) => checkoutController.deleteUser(req.params.id)));
+router.post('/api/login', handler((req) => checkoutController.login(req.body)));
+router.get('/api/admin/financial-report', requireRole('admin'), handler(() => checkoutController.financialReport()));
+router.delete('/api/users/:id', requireRole('admin'), handler((req) => checkoutController.deleteUser(req.params.id)));
 
 module.exports = router;

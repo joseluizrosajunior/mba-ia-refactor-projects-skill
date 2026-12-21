@@ -134,7 +134,7 @@ depois:
     ├── models/      produto_model.py  usuario_model.py  pedido_model.py
     ├── controllers/ produto_controller.py  usuario_controller.py  pedido_controller.py
     ├── views/routes.py
-    └── middlewares/error_handler.py
+    └── middlewares/ error_handler.py  auth.py (JWT + autorização)
 ```
 
 Projeto 2 — da God Class para MVC:
@@ -148,8 +148,8 @@ depois:
     ├── models/      database.js  userModel.js  courseModel.js
     ├── controllers/ checkoutController.js
     ├── views/routes.js
-    ├── middlewares/errorHandler.js
-    └── services/password.js
+    ├── middlewares/ errorHandler.js  auth.js (JWT + autorização)
+    └── services/    password.js  auth.js
 ```
 
 Projeto 3 — de camadas parciais para MVC completo:
@@ -164,7 +164,7 @@ depois:
     ├── models/      user.py  task.py  category.py
     ├── controllers/ user_controller.py  task_controller.py  report_controller.py
     ├── views/routes.py
-    ├── middlewares/error_handler.py
+    ├── middlewares/ error_handler.py  auth.py (JWT + autorização)
     ├── services/notification_service.py
     └── utils/helpers.py
 ```
@@ -199,12 +199,15 @@ endpoints `/admin/query` e `/admin/reset-db` foram removidos.
 - [x] Fase 3: MVC, config sem hardcoded, models, views/routes, controllers, error handling centralizado, entry point claro
 - [x] Aplicação sobe sem erros e endpoints respondem — validação executada: **21/21 checagens** (seed, usuários sem password, login com hash, CRUD de usuários/tasks/categorias, busca, estatísticas, relatórios, tarefas do usuário)
 
-Observações: a mesma skill, sem nenhuma alteração, detectou as duas stacks,
-encontrou problemas nos três níveis de organização e a refatoração manteve
-os contratos. O que a refatoração estrutural não resolve sozinha ficou
-registrado nos relatórios: autenticação/autorização real (token falso do
-Projeto 3 e relatório administrativo do Projeto 2) é uma etapa própria de
-segurança, fora do escopo de reorganizar camadas.
+Observações: a mesma skill, sem nenhuma alteração, detectou as duas stacks
+e encontrou problemas nos três níveis de organização. Finding CRITICAL ou
+HIGH nunca é encerrado só com justificativa: autenticação/autorização
+foram corrigidas nos três projetos — login emite JWT assinado (segredo
+`JWT_SECRET` por ambiente), rotas sensíveis exigem token válido e rotas
+administrativas exigem papel admin/manager. Validação de auth executada
+nos três: sem token 401, token forjado/adulterado 401, papel insuficiente
+403, token válido do login 200 (Projeto 1: 9/9, Projeto 2: 10/10,
+Projeto 3: 11/11 checagens de autenticação/autorização e fluxos).
 
 ## Como Executar
 
